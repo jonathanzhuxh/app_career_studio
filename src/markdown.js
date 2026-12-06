@@ -222,6 +222,7 @@ const CareerMarkdown = (() => {
         id,
         sourceFile: file,
         company: meta.company || '',
+        location: meta.location || '',
         department: meta.department || '',
         role: meta.role || '',
         dates: meta.dates || '',
@@ -231,6 +232,7 @@ const CareerMarkdown = (() => {
         projectIds: Array.isArray(meta.projects) ? meta.projects : []
       };
       setTrans(translations, id, 'company', record.company, meta.company_zh);
+      setTrans(translations, id, 'location', record.location, meta.location_zh);
       setTrans(translations, id, 'department', record.department, meta.department_zh);
       setTrans(translations, id, 'role', record.role, meta.role_zh);
       setTrans(translations, id, 'facts', record.facts, factsBi.zh);
@@ -339,6 +341,7 @@ const CareerMarkdown = (() => {
       '---',
       `id: ${yamlStr(e.id)}`,
       `company: ${yamlStr(e.company)}`,
+      `location: ${yamlStr(e.location)}`,
       `department: ${yamlStr(e.department)}`,
       `role: ${yamlStr(e.role)}`,
       `dates: ${yamlStr(e.dates)}`,

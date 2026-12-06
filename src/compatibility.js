@@ -61,6 +61,29 @@ function splitEducation(p) {
   return p;
 }
 
+function experienceSortKey(dates) {
+  const raw = String(dates || '');
+  const parts = raw.split(/[–—-]/).map(s => s.trim());
+  const parseYm = s => {
+    if (!s) return 0;
+    if (/present|至今|now/i.test(s)) return 999912;
+    const m = s.match(/(\d{4})(?:[./-](\d{1,2}))?/);
+    return m ? Number(m[1]) * 100 + Number(m[2] || 0) : 0;
+  };
+  const start = parseYm(parts[0]);
+  const end = parts.length > 1 ? parseYm(parts[1]) : start;
+  return [end, start];
+}
+
+function sortExperienceDesc(list) {
+  if (!Array.isArray(list)) return list;
+  return list.sort((a, b) => {
+    const [aEnd, aStart] = experienceSortKey(a.dates);
+    const [bEnd, bStart] = experienceSortKey(b.dates);
+    return (bEnd - aEnd) || (bStart - aStart);
+  });
+}
+
 function links(d) {
   splitContact(d.profile);
   splitEducation(d.profile);
@@ -72,6 +95,7 @@ function links(d) {
   delete d.profile.careerBoundaries;
   d.translations ??= {};
   for (const e of d.experience) {
+    e.location ??= '';
     if (!Array.isArray(e.projectIds)) {
       e.projectIds = d.projects
         .filter(p => p.company && e.company && e.company.toLowerCase().includes(p.company.toLowerCase()))
@@ -94,6 +118,7 @@ function links(d) {
       }
     }
   }
+  sortExperienceDesc(d.experience);
   return d;
 }
 

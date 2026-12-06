@@ -10,8 +10,8 @@ const status = document.getElementById('entry-status');
 const error = document.getElementById('entry-error');
 const lockButton = document.getElementById('career-lock');
 const scripts = [
-  'markdown.js?v=4', '../templates/cv.js?v=2', 'compatibility.js?v=2', 'i18n.js?v=3',
-  'docx.js?v=3', 'prompts.js', 'app.js?v=12',
+  'markdown.js?v=5', '../templates/cv.js?v=2', 'compatibility.js?v=3', 'i18n.js?v=4',
+  'docx.js?v=3', 'prompts.js', 'app.js?v=13',
 ];
 let expiryTimer;
 const lifecycle = new AbortController();
@@ -97,4 +97,7 @@ window.addEventListener('pagehide', conceal);
 window.addEventListener('pageshow', event => {
   if (event.persisted) location.reload();
 });
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register(new URL('../sw.js', import.meta.url).href).catch(() => {});
+}
 start();
