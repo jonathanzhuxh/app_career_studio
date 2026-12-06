@@ -25,6 +25,7 @@ const dictionary = {
   "Analyse job descriptions, select evidence and build tailored CVs.": "分析岗位描述、选择相关事实并生成定制简历。",
   "Prepare questions, answers and follow-up challenges for each application.": "针对每个岗位准备问题、答案与追问。",
   "Open module →": "进入模块 →",
+  "Employment history and role responsibilities.": "任职时间线及岗位职责。",
   "Employment history and role responsibilities only.": "仅维护任职经历与岗位职责。",
   "Project facts, results and supporting evidence.": "项目事实、成果及证据。",
   "Methodology, design principles and professional thinking.": "方法论、设计原则及职业思维。",
