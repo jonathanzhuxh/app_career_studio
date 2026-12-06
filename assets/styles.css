@@ -39,14 +39,14 @@ main{min-width:0}
 .import-box label{margin:0 0 6px}
 input[type=file]{max-width:100%;font-size:12px;padding:8px}
 .row>label{flex:1 1 240px;margin:0}
-.maintain-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.home-grid,.maintain-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr}
 .hero-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:30px 0;border-bottom:1px solid var(--border);padding-bottom:28px}
 .hero-stats strong{font:700 30px/1.25 "Plus Jakarta Sans",sans-serif;color:var(--heading);display:block}
 .hero-stats small{display:block;margin-top:5px}
 .section-head{display:flex;align-items:center;gap:14px;margin:26px 0 12px}
 .section-head:after{content:'';height:1px;background:var(--border);flex:1}
 .section-head .eyebrow{margin:0}
-.home-card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:170px;background:white;border:1px solid var(--border);border-radius:14px;padding:22px;box-shadow:var(--shadow);font-weight:400;transition:transform .2s,border-color .2s}
+.home-card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%;height:100%;min-height:186px;background:white;border:1px solid var(--border);border-radius:14px;padding:22px;box-shadow:var(--shadow);font-weight:400;transition:transform .2s,border-color .2s}
 .home-card:hover{transform:translateY(-2px);border-color:#94a3b8;filter:none}
 .home-card p{margin:0 0 18px;color:var(--muted)}
 .home-card span{margin-top:auto;color:var(--accent);font-size:13px;font-weight:600}
@@ -160,7 +160,7 @@ button{max-width:100%}
     gap: 24px;
     padding: 24px 20px 64px;
   }
-  .maintain-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-grid, .maintain-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 }
 
@@ -220,7 +220,7 @@ button{max-width:100%}
   h1 { font-size: 24px; }
   h2 { font-size: 17px; }
   .card { padding: 16px; border-radius: 12px; margin: 12px 0; }
-  .grid, .maintain-grid { grid-template-columns: 1fr; gap: 12px; }
+  .grid, .home-grid, .maintain-grid { grid-template-columns: 1fr; grid-auto-rows: auto; gap: 12px; }
   .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 18px 0; padding-bottom: 18px; }
   .hero-stats strong { font-size: 24px; }
   .home-card { min-height: 112px; padding: 16px; }
