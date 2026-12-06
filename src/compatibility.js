@@ -153,6 +153,14 @@ function applyCareerBundle(d, bundle) {
   d.experience = b.experience;
   d.projects = b.projects;
   d.philosophy = b.philosophy;
+  if (Array.isArray(b.jobs)) {
+    const syncedIds = new Set(b.jobs.map(j => j.id));
+    const localUnsynced = (d.jobs || []).filter(j => !j.sourceFile && !syncedIds.has(j.id));
+    d.jobs = [...b.jobs, ...localUnsynced];
+    if (!d.jobs.some(j => j.id === d.active)) {
+      d.active = d.jobs[0]?.id || null;
+    }
+  }
   d.translations = { ...(d.translations || {}), ...(b.translations || {}) };
   d.bundleVersion = b.version;
   return links(d);

@@ -348,7 +348,7 @@ export function createObsidianConnection(vaultKey, signal) {
       if (m) maxNum = Math.max(maxNum, Number(m[1]));
     }
     const prefix = String(maxNum + 1).padStart(2, '0');
-    const slug = CareerMarkdown.slugifyFileName(record.name || record.company || record.id, record.id);
+    const slug = CareerMarkdown.slugifyFileName(record.title || record.name || record.company || record.id, record.id);
     return `${prefix}-${slug}.md`;
   }
 
@@ -416,7 +416,9 @@ export function createObsidianConnection(vaultKey, signal) {
             ? CareerMarkdown.serializeExperience
             : op.section === 'projects'
               ? CareerMarkdown.serializeProject
-              : CareerMarkdown.serializePhilosophy;
+              : op.section === 'applications'
+                ? CareerMarkdown.serializeApplication
+                : CareerMarkdown.serializePhilosophy;
           const md = serializer(op.record);
           await putRepoFile(relPath, md, `chore(career-studio): update ${relPath}`, request.signal);
           if (op.record.sourceFile !== fileName) {

@@ -144,7 +144,7 @@ const CareerMarkdown = (() => {
     for (const [path, file] of paths) {
       if (!path.startsWith(prefix)) continue;
       const name = path.slice(prefix.length);
-      if (name.toLowerCase() !== 'profile.md' && !/^(experience|projects|philosophy)\/[^/_][^/]*\.md$/i.test(name)) continue;
+      if (name.toLowerCase() !== 'profile.md' && !/^(experience|projects|philosophy|applications)\/[^/_][^/]*\.md$/i.test(name)) continue;
       if (file.size > 2097152) throw new Error('A career Markdown file is too large.');
       const content = (await file.text()).replace(/^\uFEFF/, '');
       if (!/^---\r?\n[\s\S]+?\r?\n---(?:\r?\n|$)/.test(content)) throw new Error('Invalid Markdown front matter: ' + name);
@@ -278,12 +278,81 @@ const CareerMarkdown = (() => {
       return record;
     });
     
+    // 5. Applications (Workplace & Interview)
+    const appHeadingRe = /^##\s+(Job Description|English CV Draft|Chinese CV Draft|Gap Analysis|Interview Q&A)\s*$/;
+    function parseApplicationBody(body) {
+      const sections = {};
+      let current = null;
+      for (const line of body.split(/\r?\n/)) {
+        const m = line.match(appHeadingRe);
+        if (m) {
+          current = m[1];
+          sections[current] = [];
+        } else if (current !== null) {
+          sections[current].push(line);
+        }
+      }
+      for (const k of Object.keys(sections)) sections[k] = sections[k].join('\n').trim();
+      return sections;
+    }
+    function parseInterviewQA(text) {
+      if (!text) return [];
+      const blocks = text.split(/(?=^###\s+Q\d+\b)/m).map(b => b.trim()).filter(b => /^###\s+Q\d+\b/.test(b));
+      const labelRe = /^\*\*(Question \(EN\)|Question \(ZH\)|Answer \(EN\)|Answer \(ZH\)|Evidence):\*\*\s*(.*)$/;
+      return blocks.map(block => {
+        const item = { question: '', questionzh: '', answer: '', answerzh: '', evidence: '' };
+        const keyMap = {
+          'Question (EN)': 'question',
+          'Question (ZH)': 'questionzh',
+          'Answer (EN)': 'answer',
+          'Answer (ZH)': 'answerzh',
+          'Evidence': 'evidence'
+        };
+        let activeKey = null;
+        const lines = block.split(/\r?\n/).slice(1);
+        for (const line of lines) {
+          const m = line.match(labelRe);
+          if (m) {
+            activeKey = keyMap[m[1]];
+            item[activeKey] = m[2] ? [m[2]] : [];
+          } else if (activeKey) {
+            item[activeKey].push(line);
+          }
+        }
+        for (const k of Object.keys(item)) {
+          if (Array.isArray(item[k])) item[k] = item[k].join('\n').trim();
+        }
+        return item;
+      });
+    }
+    const jobs = Array.from(files.keys())
+      .filter(name => name.startsWith('applications/'))
+      .sort()
+      .map(name => {
+        const file = name.slice('applications/'.length);
+        const { meta, body } = parseFrontmatter(files.get(name));
+        const sections = parseApplicationBody(body);
+        const id = meta.id || file.slice(0, -3).replace(/^\d+-/, '');
+        return {
+          id,
+          sourceFile: file,
+          title: meta.title || '',
+          url: meta.url || '',
+          jd: sections['Job Description'] || '',
+          draft: sections['English CV Draft'] || '',
+          draftZh: sections['Chinese CV Draft'] || '',
+          gapReport: sections['Gap Analysis'] || '',
+          qa: parseInterviewQA(sections['Interview Q&A'])
+        };
+      });
+
     return {
       version,
       profile,
       experience,
       projects,
       philosophy,
+      jobs,
       translations
     };
   }
@@ -385,6 +454,36 @@ const CareerMarkdown = (() => {
     return `${fm}\n\n${heading}\n\n## Principle${principle ? `\n\n${principle}` : ''}\n`;
   }
 
+  function serializeApplication(record) {
+    const j = record || {};
+    const fm = [
+      '---',
+      `id: ${yamlStr(j.id)}`,
+      `title: ${yamlStr(j.title)}`,
+      `url: ${yamlStr(j.url)}`,
+      '---'
+    ].join('\n');
+    const heading = `# ${(j.title || j.id || '求职申请').trim()}`;
+    const qaBlocks = (Array.isArray(j.qa) ? j.qa : []).map((q, idx) => {
+      const parts = [`### Q${idx + 1}`];
+      parts.push(`**Question (EN):**\n${String(q.question || '').trim()}`);
+      parts.push(`**Question (ZH):**\n${String(q.questionzh || '').trim()}`);
+      parts.push(`**Answer (EN):**\n${String(q.answer || '').trim()}`);
+      parts.push(`**Answer (ZH):**\n${String(q.answerzh || '').trim()}`);
+      parts.push(`**Evidence:**\n${String(q.evidence || '').trim()}`);
+      return parts.join('\n\n');
+    }).join('\n\n');
+    const sections = [
+      ['Job Description', String(j.jd || '').trim()],
+      ['English CV Draft', String(j.draft || '').trim()],
+      ['Chinese CV Draft', String(j.draftZh || '').trim()],
+      ['Gap Analysis', String(j.gapReport || '').trim()],
+      ['Interview Q&A', qaBlocks]
+    ];
+    const body = sections.map(([title, content]) => content ? `## ${title}\n\n${content}` : `## ${title}`).join('\n\n');
+    return `${fm}\n\n${heading}\n\n${body}\n`;
+  }
+
   function slugifyFileName(text, fallbackId = '') {
     const base = String(text ?? '')
       .toLowerCase()
@@ -408,6 +507,7 @@ const CareerMarkdown = (() => {
     serializeExperience,
     serializeProject,
     serializePhilosophy,
+    serializeApplication,
     slugifyFileName
   };
 })();
