@@ -1,12 +1,13 @@
 'use strict';
 
-const CACHE_NAME = 'career-studio-shell-v5';
+const CACHE_NAME = 'career-studio-shell-v6';
 const APP_BASE = new URL('./', self.location).pathname;
 const SHELL_URLS = [
   './',
-  './manifest.webmanifest',
-  './assets/icon-192.png',
-  './assets/icon-512.png',
+  './manifest.webmanifest?v=2',
+  './assets/icon-180.png?v=2',
+  './assets/icon-192.png?v=2',
+  './assets/icon-512.png?v=2',
 ];
 
 self.addEventListener('install', event => {
