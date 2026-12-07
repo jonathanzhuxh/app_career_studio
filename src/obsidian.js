@@ -12,9 +12,9 @@ const SHARED_TOKEN_PATH = 'write-token.enc.json';
 const writeTokenKey = 'career-studio-obsidian-write-v1';
 const writeTokenPurpose = 'career-studio/obsidian/write-token-v1';
 const REPO_OWNER = 'jonathanzhuxh';
-const REPO_NAME = 'backup_obsidian';
+const REPO_NAME = 'meta_obsidian';
 const REPO_BRANCH = 'main';
-const CAREER_DIR = '3-Project/3.2 Career Studio';
+const CAREER_DIR = 'app/career_studio';
 
 export const deriveObsidianKey = rawKey => deriveAppKey(rawKey, 'career-studio');
 
@@ -154,7 +154,7 @@ async function openArchive(vaultKey, config, archive) {
 
 const zh = {
   title: 'Obsidian 同步',
-  setup: '下载加密配置，将它上传到 Career Studio 仓库，然后到 backup_obsidian 运行同步工作流。',
+  setup: '下载加密配置，将它上传到 Career Studio 仓库，然后到 meta_obsidian 运行同步工作流。',
   key: '下载加密配置',
   upload: '上传到 Career Studio',
   workflow: '打开同步工作流',
@@ -167,18 +167,18 @@ const zh = {
   writeTitle: '反向写回 Obsidian',
   importTitle: '导入 Markdown',
   importDesc: '用本地 Obsidian 文件夹（profile.md，及可选的 experience/、projects/、philosophy/）替换职业资料；求职记录与草稿保留。',
-  writeDesc: '在维护区点击保存时，直接将修改写回 jonathanzhuxh/backup_obsidian。请粘贴仅授权 backup_obsidian 的 Contents（读写）权限的 GitHub Fine-Grained Token（使用你的私人 Vault 密钥加密保存；如授予 app_career_studio 的写权限，将自动在你的所有设备间共享）。',
+  writeDesc: '在维护区点击保存时，直接将修改写回 jonathanzhuxh/meta_obsidian。请粘贴仅授权 meta_obsidian 的 Contents（读写）权限的 GitHub Fine-Grained Token（使用你的私人 Vault 密钥加密保存；如授予 app_career_studio 的写权限，将自动在你的所有设备间共享）。',
   writeSave: '启用反向写回',
   writeCreateToken: '前往 GitHub 创建 Fine-Grained Token ↗',
-  writeConnected: '✓ 已启用反向写回（backup_obsidian）',
+  writeConnected: '✓ 已启用反向写回（meta_obsidian）',
   writeClear: '断开写回',
   writeChecking: '正在验证令牌…',
   writeSavedShared: '反向写回已在所有设备启用（令牌已加密存放在应用仓库），其他设备登录后自动生效。',
-  writeSaved: '反向写回已启用。仅限本设备；若要跨设备共享，请让令牌同时拥有 app_career_studio 的 Contents 读写权限后重新保存。今后在维护区点击保存会直接提交到 backup_obsidian。',
+  writeSaved: '反向写回已启用。仅限本设备；若要跨设备共享，请让令牌同时拥有 app_career_studio 的 Contents 读写权限后重新保存。今后在维护区点击保存会直接提交到 meta_obsidian。',
   writeCleared: '已断开反向写回，后续修改仅保存在当前浏览器。',
   writeEmpty: '请先输入 GitHub Fine-Grained Token。',
   writeUnauthorized: '令牌无效或已过期（401），请检查后重试。',
-  writeForbidden: '令牌缺少 backup_obsidian 的 Contents 读写权限。',
+  writeForbidden: '令牌缺少 meta_obsidian 的 Contents 读写权限。',
   writeError: '无法验证令牌，请检查网络或令牌权限。',
 };
 

@@ -1,7 +1,7 @@
 import { accessPath } from '/private/routes.js?v=10';
 import { clearSession, readSession } from '/private/session.js?v=1';
 import { verifyContentKey } from '/private/vault.js?v=4';
-import { createObsidianConnection, deriveObsidianKey } from './obsidian.js?v=10';
+import { createObsidianConnection, deriveObsidianKey } from './obsidian.js?v=11';
 import { createGeminiClient } from './gemini.js?v=10';
 import { readLocalVault, readPublishedVault } from '/private/vault-store.js?v=1';
 
@@ -11,7 +11,7 @@ const error = document.getElementById('entry-error');
 const lockButton = document.getElementById('career-lock');
 const scripts = [
   'markdown.js?v=6', '../templates/cv.js?v=2', 'compatibility.js?v=4', 'i18n.js?v=4',
-  'docx.js?v=4', 'prompts.js', 'app.js?v=15',
+  'docx.js?v=4', 'prompts.js', 'app.js?v=16',
 ];
 let expiryTimer;
 const lifecycle = new AbortController();
