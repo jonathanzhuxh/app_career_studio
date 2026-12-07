@@ -95,7 +95,12 @@ async function githubRequest(method, apiPath, body, token, requestSignal) {
 async function verifyWriteToken(token, requestSignal) {
   const repoRes = await githubRequest('GET', `/repos/${REPO_OWNER}/${REPO_NAME}`, undefined, token, requestSignal);
   if (!repoRes.ok) {
-    throw new Error(repoRes.status === 401 ? '401' : repoRes.status === 403 ? '403' : (repoRes.data?.message || `HTTP ${repoRes.status}`));
+    throw new Error(
+      repoRes.status === 401 ? '401'
+        : repoRes.status === 403 ? '403'
+          : repoRes.status === 404 ? '404'
+            : (repoRes.data?.message || `HTTP ${repoRes.status}`)
+    );
   }
   if (repoRes.data?.permissions && repoRes.data.permissions.push === false) {
     throw new Error('readonly');
@@ -178,7 +183,8 @@ const zh = {
   writeCleared: '已断开反向写回，后续修改仅保存在当前浏览器。',
   writeEmpty: '请先输入 GitHub Fine-Grained Token。',
   writeUnauthorized: '令牌无效或已过期（401），请检查后重试。',
-  writeForbidden: '令牌缺少 meta_obsidian 的 Contents 读写权限。',
+  writeForbidden: '令牌缺少 meta_obsidian 的 Contents 读写权限（403）。',
+  writeNotFound: '无法访问 jonathanzhuxh/meta_obsidian（404），请确认令牌的 Repository access 已勾选 meta_obsidian。',
   writeError: '无法验证令牌，请检查网络或令牌权限。',
 };
 
@@ -497,7 +503,8 @@ export function createObsidianConnection(vaultKey, signal) {
       } catch (err) {
         if (err?.message === '401') writeMessage = 'writeUnauthorized';
         else if (err?.message === '403' || err?.message === 'readonly') writeMessage = 'writeForbidden';
-        else writeMessage = 'writeError';
+        else if (err?.message === '404') writeMessage = 'writeNotFound';
+        else writeMessage = err?.message ? `无法验证令牌（${REPO_NAME}：${err.message}）。` : 'writeError';
       } finally {
         clearTimeout(timer);
         signal.removeEventListener('abort', abort);
