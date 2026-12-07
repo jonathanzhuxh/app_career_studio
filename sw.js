@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'career-studio-shell-v2';
+const CACHE_NAME = 'career-studio-shell-v3';
 const APP_BASE = new URL('./', self.location).pathname;
 const SHELL_URLS = [
   './',
