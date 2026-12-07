@@ -55,46 +55,23 @@ const CareerMarkdown = (() => {
     return sections;
   }
   
-  function parseBilingualParagraphs(text) {
-    if (!text) return { en: '', zh: '' };
-    const blocks = text.split(/\r?\n\s*\r?\n/).map(b => b.trim()).filter(Boolean);
-    const enList = [];
-    const zhList = [];
-    for (const block of blocks) {
-      const lines = block.split(/\r?\n/);
-      const enLines = [];
-      const zhLines = [];
-      for (const l of lines) {
-        const q = l.match(/^\s*>\s?(.*)$/);
-        if (q) zhLines.push(q[1].trim());
-        else if (l.trim()) enLines.push(l.trim());
-      }
-      if (enLines.length) {
-        enList.push(enLines.join(' '));
-        zhList.push(zhLines.join(' '));
-      }
-    }
-    return { en: enList.join('\n\n'), zh: zhList.join('\n\n') };
+  function parseParagraphs(text) {
+    if (!text) return '';
+    return String(text)
+      .split(/\r?\n\s*\r?\n/)
+      .map(block => block.split(/\r?\n/).map(l => l.trim()).filter(Boolean).join(' '))
+      .filter(Boolean)
+      .join('\n\n');
   }
-  
-  function parseBilingualList(text) {
-    if (!text) return { en: '', zh: '' };
-    const enList = [];
-    const zhList = [];
-    for (const rawLine of text.split(/\r?\n/)) {
+
+  function parseList(text) {
+    if (!text) return '';
+    const items = [];
+    for (const rawLine of String(text).split(/\r?\n/)) {
       const bullet = rawLine.match(/^\s*-\s+(.*)$/);
-      if (bullet) {
-        enList.push(bullet[1].trim());
-        zhList.push('');
-        continue;
-      }
-      const quote = rawLine.match(/^\s*>\s?(.*)$/);
-      if (quote && enList.length > 0) {
-        const idx = zhList.length - 1;
-        zhList[idx] = zhList[idx] ? `${zhList[idx]} ${quote[1].trim()}` : quote[1].trim();
-      }
+      if (bullet) items.push(bullet[1].trim());
     }
-    return { en: enList.join('\n'), zh: zhList.join('\n') };
+    return items.join('\n');
   }
   
   function contactLine(p) {
@@ -116,14 +93,7 @@ const CareerMarkdown = (() => {
       .filter(Boolean)
       .join(' | ');
   }
-  
-  function setTrans(translations, key, prop, en, zh) {
-    if (!zh) return;
-    if (!Object.hasOwn(translations, key)) translations[key] = Object.create(null);
-    translations[key][prop] = { en: String(en ?? ''), zh: String(zh) };
-  }
-  
-  
+
   function readMarkdownDir(files, directory) {
     const prefix = directory + '/';
     return Array.from(files.keys()).filter(name => name.startsWith(prefix)).sort().map(name => {
@@ -158,21 +128,17 @@ const CareerMarkdown = (() => {
   }
   
   function build(files, version) {
-    const translations = Object.create(null);
-    
     // 1. Profile
     const profileRaw = files.get('profile.md');
     const { meta: pm, body: pb } = parseFrontmatter(profileRaw);
     const ps = parseSections(pb);
-    
-    const extBi = parseBilingualParagraphs(ps['Professional Profile'] || ps['Extended Professional Profile'] || ps['Short Summary']);
+
     const dirRaw = ps['Career Direction & Boundaries'] || [
       ps['Open Directions & Target Roles'],
       ps['Cross-Industry Narrative & Terminology Translation'],
       ps['Boundaries & Deal-Breakers']
     ].filter(Boolean).join('\n\n');
-    const dirBi = parseBilingualParagraphs(dirRaw);
-    
+
     const profile = {
       name: pm.name || '',
       location: pm.location || '',
@@ -188,37 +154,20 @@ const CareerMarkdown = (() => {
       educationEnd: pm.educationEnd || '',
       educationOther: pm.educationOther || '',
       education: '',
-      extendedSummary: extBi.en,
+      extendedSummary: parseParagraphs(ps['Professional Profile'] || ps['Extended Professional Profile'] || ps['Short Summary']),
       skills: pm.skills || '',
       certifications: pm.certifications || '',
       languages: pm.languages || '',
-      careerDirection: dirBi.en
+      careerDirection: parseParagraphs(dirRaw)
     };
     profile.contact = contactLine(profile);
     profile.education = educationLine(profile);
-    
-    for (const [prop, zh] of [
-      ['name', pm.name_zh],
-      ['location', pm.location_zh],
-      ['school', pm.school_zh],
-      ['faculty', pm.faculty_zh],
-      ['degree', pm.degree_zh],
-      ['skills', pm.skills_zh],
-      ['certifications', pm.certifications_zh],
-      ['languages', pm.languages_zh],
-      ['extendedSummary', extBi.zh],
-      ['careerDirection', dirBi.zh]
-    ]) {
-      setTrans(translations, 'profile', prop, profile[prop], zh);
-    }
-    
+
     // 2. Experience
     const experience = readMarkdownDir(files, 'experience').map(({ file, meta, sections }) => {
       const id = meta.id || file.slice(0, -3).replace(/^\d+-/, '');
-      const factsBi = parseBilingualList(sections['Facts']);
       const tagsVal = meta.keywords ?? meta.tags ?? '';
-      const tagsZh = meta.keywords_zh ?? meta.tags_zh ?? '';
-      const record = {
+      return {
         id,
         sourceFile: file,
         company: meta.company || '',
@@ -226,56 +175,37 @@ const CareerMarkdown = (() => {
         department: meta.department || '',
         role: meta.role || '',
         dates: meta.dates || '',
-        facts: factsBi.en,
-        tags: Array.isArray(tagsVal) ? tagsVal.join(', ') : tagsVal,
+        facts: parseList(sections['Facts']),
+        tags: Array.isArray(tagsVal) ? tagsVal.join('、') : tagsVal,
         source: meta.source || '',
         projectIds: Array.isArray(meta.projects) ? meta.projects : []
       };
-      setTrans(translations, id, 'company', record.company, meta.company_zh);
-      setTrans(translations, id, 'location', record.location, meta.location_zh);
-      setTrans(translations, id, 'department', record.department, meta.department_zh);
-      setTrans(translations, id, 'role', record.role, meta.role_zh);
-      setTrans(translations, id, 'facts', record.facts, factsBi.zh);
-      setTrans(translations, id, 'tags', record.tags, Array.isArray(tagsZh) ? tagsZh.join('、') : tagsZh);
-      return record;
     });
-    
+
     // 3. Projects
     const projects = readMarkdownDir(files, 'projects').map(({ file, meta, sections }) => {
       const id = meta.id || file.slice(0, -3).replace(/^\d+-/, '');
-      const factsBi = parseBilingualList(sections['Facts']);
       const tagsVal = meta.keywords ?? meta.tags ?? '';
-      const tagsZh = meta.keywords_zh ?? meta.tags_zh ?? '';
-      const record = {
+      return {
         id,
         sourceFile: file,
         name: meta.name || '',
         company: meta.company || '',
-        facts: factsBi.en,
-        tags: Array.isArray(tagsVal) ? tagsVal.join(', ') : tagsVal,
+        facts: parseList(sections['Facts']),
+        tags: Array.isArray(tagsVal) ? tagsVal.join('、') : tagsVal,
         source: meta.source || ''
       };
-      setTrans(translations, id, 'name', record.name, meta.name_zh);
-      setTrans(translations, id, 'company', record.company, meta.company_zh);
-      setTrans(translations, id, 'facts', record.facts, factsBi.zh);
-      setTrans(translations, id, 'tags', record.tags, Array.isArray(tagsZh) ? tagsZh.join('、') : tagsZh);
-      return record;
     });
-    
+
     // 4. Philosophy
     const philosophy = readMarkdownDir(files, 'philosophy').map(({ file, meta, sections }) => {
       const id = meta.id || file.slice(0, -3).replace(/^\d+-/, '');
-      const pBi = parseBilingualParagraphs(sections['Principle']);
-      const record = {
+      return {
         id,
         sourceFile: file,
         name: meta.name || '',
-        principle: pBi.en,
-        source: meta.source || ''
+        principle: parseParagraphs(sections['Principle'])
       };
-      setTrans(translations, id, 'name', record.name, meta.name_zh);
-      setTrans(translations, id, 'principle', record.principle, pBi.zh);
-      return record;
     });
     
     // 5. Applications (Workplace & Interview)
@@ -352,8 +282,7 @@ const CareerMarkdown = (() => {
       experience,
       projects,
       philosophy,
-      jobs,
-      translations
+      jobs
     };
   }
 

@@ -11,7 +11,6 @@ function seed() {
     experience: [],
     projects: [],
     philosophy: [],
-    translations: {},
     templates: cvTemplates(),
     jobs: [],
     active: null
@@ -93,7 +92,7 @@ function links(d) {
   delete d.profile.targetDirections;
   delete d.profile.crossIndustryNarrative;
   delete d.profile.careerBoundaries;
-  d.translations ??= {};
+  delete d.translations;
   for (const e of d.experience) {
     e.location ??= '';
     if (!Array.isArray(e.projectIds)) {
@@ -106,18 +105,9 @@ function links(d) {
       const parts = oldRole.split(' | ');
       e.department = parts.length > 1 ? parts.shift() : '';
       e.role = parts.join(' | ');
-      const old = d.translations[e.id]?.role;
-      if (old && old.en === oldRole) {
-        const zs = old.zh.split(' | ');
-        if (zs.length > 1) {
-          d.translations[e.id].department = { en: e.department, zh: zs.shift() };
-          d.translations[e.id].role = { en: e.role, zh: zs.join(' | ') };
-        } else {
-          d.translations[e.id].role = { en: e.role, zh: old.zh };
-        }
-      }
     }
   }
+  for (const ph of (d.philosophy || [])) delete ph.source;
   sortExperienceDesc(d.experience);
   return d;
 }
@@ -161,7 +151,6 @@ function applyCareerBundle(d, bundle) {
       d.active = d.jobs[0]?.id || null;
     }
   }
-  d.translations = { ...(d.translations || {}), ...(b.translations || {}) };
   d.bundleVersion = b.version;
   return links(d);
 }

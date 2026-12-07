@@ -12,28 +12,7 @@ function facts(){return [...db.experience.flatMap(e=>e.facts.split('\n').filter(
 function basicField(label,key,value,area=false){return '<div class="basic-field">'+field(label,key,value,area)+'</div>'}
 function basicSave(){return '<div class="basic-save">'+button('Save basic info','profile',true)+'</div>'}
 
-function promoteChineseOnly(data){
-  const trMap=data?.translations;
-  if(trMap&&typeof trMap==='object'){
-    const apply=(key,obj)=>{
-      const rec=trMap[key];
-      if(!rec||!obj)return;
-      for(const [prop,entry] of Object.entries(rec)){
-        const zh=String(entry?.zh||'').trim();
-        if(zh&&prop in obj)obj[prop]=zh;
-      }
-    };
-    apply('profile',data.profile);
-    for(const e of (data.experience||[]))apply(e.id,e);
-    for(const p of (data.projects||[]))apply(p.id,p);
-    for(const ph of (data.philosophy||[]))apply(ph.id,ph);
-    for(const t of (data.templates||[]))apply(t.id,t);
-  }
-  if(data&&data.philosophy)for(const ph of data.philosophy)delete ph.source;
-  if(data)data.translations={};
-  return data;
-}
-db=promoteChineseOnly(links(db));
+db=links(db);
 
 function projectLinks(e){const p=db.projects.find(p=>e.projectIds.includes(p.id));if(!p)return '';return '<section class="featured-project"><div class="featured-project-label">代表项目</div><button class="featured-project-button" data-page="Projects" data-story="'+esc(p.id)+'"><span class="featured-project-name">'+esc(p.name)+'</span><span class="featured-project-arrow" aria-hidden="true">↗</span><span class="featured-project-caption">查看完整项目故事</span></button></section>'}
 function projectEmployer(p){const owner=db.experience.find(e=>e.projectIds.includes(p.id));return '<label for="owner'+esc(p.id)+'">关联任职经历</label><select id="owner'+esc(p.id)+'"><option value="">未关联</option>'+db.experience.map(e=>'<option value="'+esc(e.id)+'" '+(owner?.id===e.id?'selected':'')+'>'+esc(e.company)+'</option>').join('')+'</select>'}
@@ -151,7 +130,7 @@ function applyCareerSource(bundle, force = false) {
   persistJob();
   const previous = db;
   const changed = force || db.bundleVersion !== bundle.version;
-  db = promoteChineseOnly(changed ? applyCareerBundle(cloneData(db), bundle) : { ...db });
+  db = changed ? applyCareerBundle(cloneData(db), bundle) : links({ ...db });
   db.obsidianRevision = bundle.obsidianRevision || '';
   if (!save()) {
     db = previous;
