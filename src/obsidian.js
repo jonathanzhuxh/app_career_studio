@@ -18,6 +18,10 @@ const CAREER_DIR = '3-Project/3.2 Career Studio';
 
 export const deriveObsidianKey = rawKey => deriveAppKey(rawKey, 'career-studio');
 
+function readStore(key) { try { return localStorage.getItem(key); } catch { return null; } }
+function writeStore(key, value) { try { localStorage.setItem(key, value); } catch {} }
+function removeStore(key) { try { localStorage.removeItem(key); } catch {} }
+
 function keyBox(iv, aad = purpose) {
   return { name: 'AES-GCM', iv, additionalData: encoder.encode(aad) };
 }
@@ -215,18 +219,18 @@ export function createObsidianConnection(vaultKey, signal) {
     if (writeFeedback) writeFeedback.textContent = writeMessage ? (zh[writeMessage] || writeMessage) : '';
   }
 
-  async function loadStoredWriteToken() {
-    const raw = localStorage.getItem(writeTokenKey);
+  async function loadStoredWriteToken(requestSignal) {
+    const raw = readStore(writeTokenKey);
     try {
       let box = raw ? JSON.parse(raw) : null;
       if (!box) {
         // Another signed-in device may already have stored the (vault-encrypted) token.
-        const shared = await fetch(sharedTokenFile, { cache: 'no-cache', credentials: 'omit' });
+        const shared = await fetch(sharedTokenFile, { cache: 'no-cache', credentials: 'omit', signal: requestSignal });
         if (shared.ok) {
           box = await shared.json();
           const token = await decryptWriteToken(vaultKey, box);
           if (!signal.aborted && token) {
-            localStorage.setItem(writeTokenKey, JSON.stringify(box));
+            writeStore(writeTokenKey, JSON.stringify(box));
             writeToken = token;
           }
         }
@@ -235,7 +239,7 @@ export function createObsidianConnection(vaultKey, signal) {
       const token = await decryptWriteToken(vaultKey, box);
       if (!signal.aborted && token) writeToken = token;
     } catch {
-      if (raw) localStorage.removeItem(writeTokenKey);
+      if (raw) removeStore(writeTokenKey);
     }
   }
 
@@ -277,7 +281,7 @@ export function createObsidianConnection(vaultKey, signal) {
   }
 
   async function get(url, requestSignal) {
-    const response = await fetch(url, { cache: 'no-cache', signal: requestSignal });
+    const response = await fetch(url, { cache: 'no-cache', credentials: 'omit', signal: requestSignal });
     if (response.status === 404) return null;
     if (!response.ok) throw new Error('Unable to fetch archive');
     return response.json();
@@ -293,7 +297,7 @@ export function createObsidianConnection(vaultKey, signal) {
     signal.addEventListener('abort', abort, { once: true });
     const timer = setTimeout(abort, 12000);
     try {
-      await loadStoredWriteToken();
+      await loadStoredWriteToken(request.signal);
       if (signal.aborted) return;
       const config = await get(keyFile, request.signal);
       if (signal.aborted) return;
@@ -470,7 +474,7 @@ export function createObsidianConnection(vaultKey, signal) {
         if (signal.aborted) return;
         const box = await encryptWriteToken(vaultKey, candidate);
         if (signal.aborted) return;
-        localStorage.setItem(writeTokenKey, JSON.stringify(box));
+        writeStore(writeTokenKey, JSON.stringify(box));
         writeToken = candidate;
         if (tokenInput) tokenInput.value = '';
         let shared = false;
@@ -493,7 +497,7 @@ export function createObsidianConnection(vaultKey, signal) {
     tokenClear.addEventListener('click', async () => {
       if (writeBusy || signal.aborted) return;
       const previous = writeToken;
-      localStorage.removeItem(writeTokenKey);
+      removeStore(writeTokenKey);
       writeToken = '';
       if (previous) {
         try { await syncSharedToken(previous, null); } catch { /* local only */ }
@@ -532,7 +536,7 @@ export function createObsidianConnection(vaultKey, signal) {
     writeToken = '';
     delete window.careerObsidian;
   }, { once: true });
-  localStorage.removeItem('career-studio-obsidian-v1');
+  removeStore('career-studio-obsidian-v1');
   refresh();
   return { restore: synchronize };
 }

@@ -1,4 +1,4 @@
-import { decryptVaultBox, encryptVaultBox } from './obsidian.js?v=8';
+import { decryptVaultBox, encryptVaultBox } from './obsidian.js?v=9';
 
 const GEMINI_STORAGE_KEY = 'career-studio-gemini-key-v1';
 const GEMINI_MODEL_KEY = 'career-studio-gemini-model-v1';
@@ -6,9 +6,13 @@ const GEMINI_PURPOSE = 'career-studio/gemini/api-key-v1';
 const SHARED_KEY_FILE = new URL('../gemini-key.enc.json', import.meta.url);
 const DEFAULT_MODEL = 'gemini-4-hydrogen';
 
+function readStore(key) { try { return localStorage.getItem(key); } catch { return null; } }
+function writeStore(key, value) { try { localStorage.setItem(key, value); } catch {} }
+function removeStore(key) { try { localStorage.removeItem(key); } catch {} }
+
 export function createGeminiClient(vaultKey, signal) {
   let apiKey = '';
-  let model = localStorage.getItem(GEMINI_MODEL_KEY) || DEFAULT_MODEL;
+  let model = readStore(GEMINI_MODEL_KEY) || DEFAULT_MODEL;
 
   const form = document.getElementById('gemini-key-form');
   const connected = document.getElementById('gemini-key-connected');
@@ -21,7 +25,7 @@ export function createGeminiClient(vaultKey, signal) {
   function setStatus(msg, isErr = false) {
     if (!feedback) return;
     feedback.textContent = msg;
-    feedback.style.color = isErr ? '#b91c1c' : '';
+    feedback.classList.toggle('is-error', Boolean(isErr));
   }
 
   function refreshUI() {
@@ -32,12 +36,12 @@ export function createGeminiClient(vaultKey, signal) {
 
   async function restore() {
     try {
-      const localRaw = localStorage.getItem(GEMINI_STORAGE_KEY);
+      const localRaw = readStore(GEMINI_STORAGE_KEY);
       if (localRaw) {
         apiKey = await decryptVaultBox(vaultKey, GEMINI_PURPOSE, JSON.parse(localRaw));
       }
       if (!apiKey) {
-        const res = await fetch(`${SHARED_KEY_FILE.href}?t=${Date.now()}`, { cache: 'no-store', signal });
+        const res = await fetch(`${SHARED_KEY_FILE.href}?t=${Date.now()}`, { cache: 'no-store', credentials: 'omit', signal });
         if (res.ok) {
           const box = await res.json();
           apiKey = await decryptVaultBox(vaultKey, GEMINI_PURPOSE, box);
@@ -52,7 +56,7 @@ export function createGeminiClient(vaultKey, signal) {
   if (modelSelect) {
     modelSelect.addEventListener('change', () => {
       model = modelSelect.value || DEFAULT_MODEL;
-      localStorage.setItem(GEMINI_MODEL_KEY, model);
+      writeStore(GEMINI_MODEL_KEY, model);
       setStatus(`已切换默认模型为 ${model}`);
     });
   }
@@ -69,7 +73,7 @@ export function createGeminiClient(vaultKey, signal) {
       try {
         const box = await encryptVaultBox(vaultKey, GEMINI_PURPOSE, candidate);
         if (signal.aborted) return;
-        localStorage.setItem(GEMINI_STORAGE_KEY, JSON.stringify(box));
+        writeStore(GEMINI_STORAGE_KEY, JSON.stringify(box));
         apiKey = candidate;
         if (keyInput) keyInput.value = '';
         let shared = false;
@@ -90,7 +94,7 @@ export function createGeminiClient(vaultKey, signal) {
 
   if (clearBtn) {
     clearBtn.addEventListener('click', async () => {
-      localStorage.removeItem(GEMINI_STORAGE_KEY);
+      removeStore(GEMINI_STORAGE_KEY);
       apiKey = '';
       if (keyInput) keyInput.value = '';
       if (window.careerObsidian?.syncAppFile) {

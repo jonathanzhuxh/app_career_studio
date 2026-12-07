@@ -8,6 +8,7 @@
   "orientation": "portrait-primary",
   "background_color": "#f8fafc",
   "theme_color": "#0f766e",
+  "lang": "zh-CN",
   "icons": [
     {
       "src": "assets/icon-192.png",

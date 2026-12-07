@@ -9,8 +9,9 @@ permalink: /index.html
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://api.github.com https://generativelanguage.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://api.github.com https://generativelanguage.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="theme-color" content="#0f766e">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Career Studio">
@@ -19,10 +20,9 @@ permalink: /index.html
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap">
-  <link rel="stylesheet" href="assets/styles.css?v=11">
+  <link rel="stylesheet" href="assets/styles.css?v=12">
   <link rel="stylesheet" href="/private/project-shell.css?v=2">
-  <script type="module" src="./src/entry.js?v=11"></script>
-  <noscript><style>#entry-status { display: none; }</style></noscript>
+  <script type="module" src="./src/entry.js?v=12"></script>
 </head>
 <body class="private-project">
   <p id="entry-status" class="project-shell-loading" role="status">加载中</p>
@@ -56,7 +56,7 @@ permalink: /index.html
     </div>
     <p id="obsidian-feedback" role="status"></p>
     <section class="obsidian-writeback" id="obsidian-writeback">
-      <h3 data-label="writeTitle">Write-back to Obsidian</h3>
+      <h3 data-label="writeTitle">反向写回 Obsidian</h3>
       <p class="obsidian-write-desc" data-label="writeDesc"></p>
       <div id="obsidian-write-form">
         <div class="obsidian-token-row">
@@ -102,9 +102,9 @@ permalink: /index.html
     </section>
 
     <section class="obsidian-writeback" id="markdown-import">
-      <h3 data-label="importTitle">Import Markdown</h3>
+      <h3 data-label="importTitle">导入 Markdown</h3>
       <p class="obsidian-write-desc" data-label="importDesc"></p>
-      <button type="button" id="import-markdown">Import Markdown</button>
+      <button type="button" id="import-markdown">导入 Markdown</button>
       <input id="markdown-folder" type="file" webkitdirectory multiple hidden>
     </section>
   </section>

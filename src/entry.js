@@ -1,8 +1,8 @@
 import { accessPath } from '/private/routes.js?v=10';
 import { clearSession, readSession } from '/private/session.js?v=1';
 import { verifyContentKey } from '/private/vault.js?v=4';
-import { createObsidianConnection, deriveObsidianKey } from './obsidian.js?v=8';
-import { createGeminiClient } from './gemini.js?v=8';
+import { createObsidianConnection, deriveObsidianKey } from './obsidian.js?v=9';
+import { createGeminiClient } from './gemini.js?v=9';
 import { readLocalVault, readPublishedVault } from '/private/vault-store.js?v=1';
 
 const app = document.getElementById('career-app');
@@ -11,7 +11,7 @@ const error = document.getElementById('entry-error');
 const lockButton = document.getElementById('career-lock');
 const scripts = [
   'markdown.js?v=6', '../templates/cv.js?v=2', 'compatibility.js?v=4', 'i18n.js?v=4',
-  'docx.js?v=3', 'prompts.js', 'app.js?v=14',
+  'docx.js?v=4', 'prompts.js', 'app.js?v=15',
 ];
 let expiryTimer;
 const lifecycle = new AbortController();
@@ -37,6 +37,8 @@ function conceal() {
   clearTimeout(expiryTimer);
   lifecycle.abort();
   app.hidden = true;
+  const toast = document.getElementById('save-toast');
+  if (toast) toast.hidden = true;
 }
 
 function lock() {
@@ -56,17 +58,21 @@ async function start() {
   let obsidianKey;
   try {
     session = await readSession();
+    if (lifecycle.signal.aborted) return;
     if (!session || !await verify(session.rawKey) || session.expires <= Date.now()) {
-      lock();
+      if (!lifecycle.signal.aborted) lock();
       return;
     }
+    if (lifecycle.signal.aborted) return;
     obsidianKey = await deriveObsidianKey(session.rawKey);
+    if (lifecycle.signal.aborted) return;
   } catch {
-    showError('暂时无法验证私人档案，请刷新后重试。');
+    if (!lifecycle.signal.aborted) showError('暂时无法验证私人档案，请刷新后重试。');
     return;
   } finally {
     session?.rawKey.fill(0);
   }
+  if (lifecycle.signal.aborted) return;
 
   expiryTimer = setTimeout(lock, Math.max(0, session.expires - Date.now()));
   try {
