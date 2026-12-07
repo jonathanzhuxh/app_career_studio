@@ -328,9 +328,7 @@ export function createObsidianConnection(vaultKey, signal) {
   }
 
   async function resolveRecordFile(section, record, createIfMissing, requestSignal) {
-    if (record.sourceFile && /^[^/_][^/]*\.md$/i.test(record.sourceFile)) {
-      return record.sourceFile;
-    }
+    const validSource = Boolean(record.sourceFile && /^[^/_][^/]*\.md$/i.test(record.sourceFile));
     const dirPath = encodeRepoPath(`${CAREER_DIR}/${section}`);
     const listRes = await githubRequest(
       'GET',
@@ -339,13 +337,22 @@ export function createObsidianConnection(vaultKey, signal) {
       writeToken,
       requestSignal
     );
+    if (!listRes.ok && listRes.status !== 404) {
+      throw new Error(listRes.data?.message || `HTTP ${listRes.status}`);
+    }
     const entries = (listRes.ok && Array.isArray(listRes.data))
       ? listRes.data.filter(item => item.type === 'file' && /\.md$/i.test(item.name))
       : [];
-    const idRe = new RegExp(`^(?:\\d+-)?${escapeRegExp(record.id)}\\.md$`, 'i');
-    const matched = entries.find(item => idRe.test(item.name));
-    if (matched) return matched.name;
+    if (validSource && entries.some(item => item.name === record.sourceFile)) {
+      return record.sourceFile;
+    }
+    if (record.id) {
+      const idRe = new RegExp(`^(?:\\d+-)?${escapeRegExp(record.id)}\\.md$`, 'i');
+      const matched = entries.find(item => idRe.test(item.name));
+      if (matched) return matched.name;
+    }
     if (!createIfMissing) return '';
+    if (validSource) return record.sourceFile;
     let maxNum = 0;
     for (const item of entries) {
       const m = item.name.match(/^(\d+)-/);
@@ -359,15 +366,22 @@ export function createObsidianConnection(vaultKey, signal) {
   async function putRepoFile(relPath, content, commitMessage, requestSignal) {
     const apiPath = `/repos/${REPO_OWNER}/${REPO_NAME}/contents/${encodeRepoPath(`${CAREER_DIR}/${relPath}`)}`;
     const existing = await githubRequest('GET', `${apiPath}?ref=${encodeURIComponent(REPO_BRANCH)}`, undefined, writeToken, requestSignal);
+    const encodedContent = utf8ToBase64(content);
     let sha;
     if (existing.ok && existing.data?.sha) {
       sha = existing.data.sha;
+      if (existing.data.encoding === 'base64' && typeof existing.data.content === 'string') {
+        const remoteBase64 = existing.data.content.replace(/\s+/g, '');
+        if (remoteBase64 === encodedContent) {
+          return { skipped: true, content: existing.data };
+        }
+      }
     } else if (existing.status !== 404) {
       throw new Error(existing.data?.message || `HTTP ${existing.status}`);
     }
     const putRes = await githubRequest('PUT', apiPath, {
       message: commitMessage,
-      content: utf8ToBase64(content),
+      content: encodedContent,
       branch: REPO_BRANCH,
       ...(sha ? { sha } : {}),
     }, writeToken, requestSignal);
