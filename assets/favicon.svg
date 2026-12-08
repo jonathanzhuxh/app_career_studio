@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1f242b"/>
+      <stop offset="55%" stop-color="#12151a"/>
+      <stop offset="100%" stop-color="#090b0e"/>
+    </linearGradient>
+    <radialGradient id="ambientGlow" cx="256" cy="96" r="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#14b8a6" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#14b8a6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tealGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#5eead4"/>
+      <stop offset="100%" stop-color="#14b8a6"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+  <rect width="512" height="512" rx="112" fill="url(#ambientGlow)"/>
+  <!-- Briefcase handle -->
+  <path d="M198 164 V134 C198 118 210 108 228 108 H284 C302 108 314 118 314 134 V164" stroke="url(#tealGrad)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Briefcase body -->
+  <rect x="108" y="164" width="296" height="226" rx="34" fill="#171c23" stroke="#f1f5f9" stroke-width="18"/>
+  <!-- Flap seam curve -->
+  <path d="M116 254 Q256 290 396 254" stroke="#94a3b8" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <!-- Teal clasp -->
+  <rect x="228" y="242" width="56" height="52" rx="14" fill="url(#tealGrad)"/>
+  <rect x="245" y="264" width="22" height="8" rx="4" fill="#0d1117"/>
+</svg>
