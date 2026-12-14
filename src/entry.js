@@ -1,8 +1,9 @@
-import { accessPath } from '/private/routes.js?v=11';
+import { accessPath } from '/private/routes.js?v=14';
 import { clearSession, readSession } from '/private/session.js?v=1';
 import { verifyContentKey } from '/private/vault.js?v=4';
-import { createObsidianConnection, deriveObsidianKey } from './obsidian.js?v=12';
-import { createGeminiClient } from './gemini.js?v=11';
+import { deriveWriteTokenKey } from '/private/write-token.js?v=1';
+import { createObsidianConnection, deriveObsidianKey } from './obsidian.js?v=13';
+import { createGeminiClient } from './gemini.js?v=12';
 import { readLocalVault, readPublishedVault } from '/private/vault-store.js?v=1';
 
 const app = document.getElementById('career-app');
@@ -56,6 +57,7 @@ function showError(message) {
 async function start() {
   let session;
   let obsidianKey;
+  let sharedWriteTokenKey;
   try {
     session = await readSession();
     if (lifecycle.signal.aborted) return;
@@ -65,6 +67,7 @@ async function start() {
     }
     if (lifecycle.signal.aborted) return;
     obsidianKey = await deriveObsidianKey(session.rawKey);
+    sharedWriteTokenKey = await deriveWriteTokenKey(session.rawKey);
     if (lifecycle.signal.aborted) return;
   } catch {
     if (!lifecycle.signal.aborted) showError('暂时无法验证私人档案，请刷新后重试。');
@@ -78,7 +81,7 @@ async function start() {
   try {
     for (const script of scripts) await loadScript(script);
     if (lifecycle.signal.aborted) return;
-    await createObsidianConnection(obsidianKey, lifecycle.signal).restore();
+    await createObsidianConnection(obsidianKey, lifecycle.signal, sharedWriteTokenKey).restore();
     if (lifecycle.signal.aborted) return;
     await createGeminiClient(obsidianKey, lifecycle.signal).restore();
     if (lifecycle.signal.aborted) return;

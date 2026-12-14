@@ -1,5 +1,6 @@
 import { decode, encode } from '/private/vault.js?v=4';
-import { deriveAppKey } from '/private/envelope.js?v=2';
+import { deriveAppKey } from '/private/envelope.js?v=6';
+import { loadSharedWriteToken, maskWriteToken } from '/private/write-token.js?v=1';
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -172,7 +173,7 @@ const zh = {
   writeTitle: '反向写回 Obsidian',
   importTitle: '导入 Markdown',
   importDesc: '用本地 Obsidian 文件夹（profile.md，及可选的 experience/、projects/、philosophy/）替换职业资料；求职记录与草稿保留。',
-  writeDesc: '在维护区点击保存时，直接将修改写回 jonathanzhuxh/meta_obsidian。请粘贴仅授权 meta_obsidian 的 Contents（读写）权限的 GitHub Fine-Grained Token（使用你的私人 Vault 密钥加密保存；如授予 app_career_studio 的写权限，将自动在你的所有设备间共享）。',
+  writeDesc: '全站私人应用的 Obsidian 回写令牌已统一收口到私人领域 Profile 管理（在维护区保存时自动提交至 jonathanzhuxh/meta_obsidian）。',
   writeSave: '启用反向写回',
   writeCreateToken: '前往 GitHub 创建 Fine-Grained Token ↗',
   writeConnected: '✓ 已启用反向写回（meta_obsidian）',
@@ -188,7 +189,7 @@ const zh = {
   writeError: '无法验证令牌，请检查网络或令牌权限。',
 };
 
-export function createObsidianConnection(vaultKey, signal) {
+export function createObsidianConnection(vaultKey, signal, sharedWriteTokenKey = null) {
   const dialog = document.getElementById('obsidian-dialog');
   const notice = document.getElementById('obsidian-notice');
   const feedback = document.getElementById('obsidian-feedback');
@@ -200,6 +201,7 @@ export function createObsidianConnection(vaultKey, signal) {
   const tokenClear = document.getElementById('obsidian-token-clear');
   const writeForm = document.getElementById('obsidian-write-form');
   const writeConnected = document.getElementById('obsidian-write-connected');
+  const writeBadge = document.getElementById('obsidian-write-badge');
   const writeFeedback = document.getElementById('obsidian-write-feedback');
   let message = 'syncing';
   let writeMessage = '';
@@ -220,17 +222,31 @@ export function createObsidianConnection(vaultKey, signal) {
       writeForm.hidden = Boolean(writeToken);
       writeConnected.hidden = !writeToken;
     }
+    if (writeBadge && writeToken) {
+      writeBadge.textContent = `✓ 已启用反向写回（${maskWriteToken(writeToken)}）`;
+    }
     if (tokenSave) tokenSave.disabled = writeBusy;
     if (tokenClear) tokenClear.disabled = writeBusy;
     if (writeFeedback) writeFeedback.textContent = writeMessage ? (zh[writeMessage] || writeMessage) : '';
   }
 
   async function loadStoredWriteToken(requestSignal) {
+    if (sharedWriteTokenKey) {
+      try {
+        const unified = await loadSharedWriteToken(sharedWriteTokenKey, { signal: requestSignal });
+        if (!signal.aborted && unified.token) {
+          writeToken = unified.token;
+          return;
+        }
+      } catch {
+        // Fall back to legacy per-app token below.
+      }
+    }
     const raw = readStore(writeTokenKey);
     try {
       let box = raw ? JSON.parse(raw) : null;
       if (!box) {
-        // Another signed-in device may already have stored the (vault-encrypted) token.
+        // Legacy fallback: another signed-in device may have stored the old per-app token.
         const shared = await fetch(sharedTokenFile, { cache: 'no-cache', credentials: 'omit', signal: requestSignal });
         if (shared.ok) {
           box = await shared.json();

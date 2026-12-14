@@ -29,7 +29,7 @@ permalink: /index.html
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap">
   <link rel="stylesheet" href="assets/styles.css?v=14">
   <link rel="stylesheet" href="/private/project-shell.css?v=3">
-  <script type="module" src="./src/entry.js?v=15"></script>
+  <script type="module" src="./src/entry.js?v=16"></script>
 </head>
 <body class="private-project">
   <p id="entry-status" class="project-shell-loading" role="status">加载中</p>
@@ -66,16 +66,12 @@ permalink: /index.html
       <h3 data-label="writeTitle">反向写回 Obsidian</h3>
       <p class="obsidian-write-desc" data-label="writeDesc"></p>
       <div id="obsidian-write-form">
-        <div class="obsidian-token-row">
-          <input type="password" id="obsidian-token" autocomplete="off" spellcheck="false" placeholder="github_pat_...">
-          <button type="button" class="primary" id="obsidian-token-save" data-label="writeSave"></button>
-        </div>
-        <p class="obsidian-write-help"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer" data-label="writeCreateToken"></a></p>
+        <p class="obsidian-write-help"><a href="/private/settings/">前往 Profile 配置统一回写令牌 →</a></p>
       </div>
       <div id="obsidian-write-connected" hidden>
         <div class="row">
-          <span class="obsidian-badge" data-label="writeConnected"></span>
-          <button type="button" id="obsidian-token-clear" data-label="writeClear"></button>
+          <span class="obsidian-badge" id="obsidian-write-badge" data-label="writeConnected"></span>
+          <a href="/private/settings/">前往 Profile 管理 →</a>
         </div>
       </div>
       <p id="obsidian-write-feedback" role="status"></p>
