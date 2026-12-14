@@ -1,28 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
-  <defs>
-    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#1f242b"/>
-      <stop offset="55%" stop-color="#12151a"/>
-      <stop offset="100%" stop-color="#090b0e"/>
-    </linearGradient>
-    <radialGradient id="ambientGlow" cx="256" cy="96" r="320" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#14b8a6" stop-opacity="0.14"/>
-      <stop offset="100%" stop-color="#14b8a6" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="tealGrad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#5eead4"/>
-      <stop offset="100%" stop-color="#14b8a6"/>
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bgGrad)"/>
-  <rect width="512" height="512" rx="112" fill="url(#ambientGlow)"/>
-  <!-- Briefcase handle -->
-  <path d="M198 164 V134 C198 118 210 108 228 108 H284 C302 108 314 118 314 134 V164" stroke="url(#tealGrad)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- Briefcase body -->
-  <rect x="108" y="164" width="296" height="226" rx="34" fill="#171c23" stroke="#f1f5f9" stroke-width="18"/>
-  <!-- Flap seam curve -->
-  <path d="M116 254 Q256 290 396 254" stroke="#94a3b8" stroke-width="10" stroke-linecap="round" fill="none"/>
-  <!-- Teal clasp -->
-  <rect x="228" y="242" width="56" height="52" rx="14" fill="url(#tealGrad)"/>
-  <rect x="245" y="264" width="22" height="8" rx="4" fill="#0d1117"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Crisp cool-white rounded badge matching the Private Domain Teal Editorial theme -->
+  <rect width="64" height="64" rx="15" fill="#f8fafc"/>
+  <rect x="1.25" y="1.25" width="61.5" height="61.5" rx="13.75" stroke="#cbd5e1" stroke-width="2.5"/>
+
+  <!-- Subtle cartographic coordinate ring & axes -->
+  <circle cx="32" cy="32" r="22" stroke="#cbd5e1" stroke-width="1.5"/>
+  <line x1="10" y1="32" x2="54" y2="32" stroke="#cbd5e1" stroke-width="1.25" opacity="0.8"/>
+  <line x1="32" y1="10" x2="32" y2="54" stroke="#cbd5e1" stroke-width="1.25" opacity="0.8"/>
+
+  <!-- Connected data-model / transit-route path -->
+  <path
+    d="M19 20 H44 L20 44 H45"
+    stroke="#0f172a"
+    stroke-width="3.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Private Domain Teal accent on the diagonal transformation edge -->
+  <path
+    d="M44 20 L20 44"
+    stroke="#0f766e"
+    stroke-width="3.8"
+    stroke-linecap="round"
+  />
+
+  <!-- Transit / data-model nodes -->
+  <circle cx="19" cy="20" r="4.6" fill="#0f766e" stroke="#f8fafc" stroke-width="1.5"/>
+  <circle cx="44" cy="20" r="4.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.8"/>
+  <circle cx="20" cy="44" r="4.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.8"/>
+  <circle cx="45" cy="44" r="4.6" fill="#0f766e" stroke="#f8fafc" stroke-width="1.5"/>
 </svg>
