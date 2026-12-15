@@ -44,6 +44,7 @@ function conceal() {
 
 function lock() {
   clearSession();
+  try { localStorage.removeItem('career-studio-v02'); } catch {}
   conceal();
   location.replace(accessPath('career'));
 }

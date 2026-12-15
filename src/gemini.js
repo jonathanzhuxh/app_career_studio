@@ -133,6 +133,8 @@ export function createGeminiClient(vaultKey, signal) {
         'x-goog-api-key': apiKey,
       },
       body: JSON.stringify(body),
+      cache: 'no-store',
+      credentials: 'omit',
       signal,
     });
     if (!res.ok) {

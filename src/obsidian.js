@@ -74,6 +74,7 @@ async function githubRequest(method, apiPath, body, token, requestSignal) {
     headers,
     body: body !== undefined ? JSON.stringify(body) : undefined,
     cache: 'no-store',
+    credentials: 'omit',
     signal: requestSignal,
   });
   let data = null;
@@ -101,6 +102,12 @@ async function makeConfig(vaultKey) {
   }
 }
 
+async function gunzipBytes(bytes) {
+  const ds = new DecompressionStream('gzip');
+  const stream = new Blob([bytes]).stream().pipeThrough(ds);
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
 async function openArchive(vaultKey, config, archive) {
   const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', encoder.encode(config.publicKey.n)));
   const keyId = encode(hash);
@@ -108,7 +115,7 @@ async function openArchive(vaultKey, config, archive) {
       !/^[a-f0-9]{40}$/.test(archive.revision)) throw new Error('Invalid archive or key');
   const { iv, ciphertext } = config.privateKeyBox;
   const rawPrivateKey = new Uint8Array(await crypto.subtle.decrypt(keyBox(decode(iv)), vaultKey, decode(ciphertext)));
-  let rawArchiveKey, plaintext;
+  let rawArchiveKey, plaintext, expanded;
   try {
     const privateKey = await crypto.subtle.importKey('pkcs8', rawPrivateKey, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['decrypt']);
     rawArchiveKey = new Uint8Array(await crypto.subtle.decrypt('RSA-OAEP', privateKey, decode(archive.wrappedKey)));
@@ -117,7 +124,10 @@ async function openArchive(vaultKey, config, archive) {
       name: 'AES-GCM', iv: decode(archive.iv),
       additionalData: encoder.encode(`career-studio/obsidian/v1/${keyId}/${archive.revision}`),
     }, archiveKey, decode(archive.ciphertext)));
-    const files = JSON.parse(decoder.decode(plaintext)).map(([name, content]) => ({
+    const rawText = archive.encoding === 'gzip'
+      ? decoder.decode(expanded = await gunzipBytes(plaintext))
+      : decoder.decode(plaintext);
+    const files = JSON.parse(rawText).map(([name, content]) => ({
       name, size: new Blob([content]).size, text: async () => content,
     }));
     const bundle = await CareerMarkdown.importFolder(files);
@@ -126,6 +136,7 @@ async function openArchive(vaultKey, config, archive) {
     rawPrivateKey.fill(0);
     rawArchiveKey?.fill(0);
     plaintext?.fill(0);
+    expanded?.fill(0);
   }
 }
 
@@ -234,16 +245,16 @@ export function createObsidianConnection(vaultKey, signal, sharedWriteTokenKey =
     signal.addEventListener('abort', abort, { once: true });
     const timer = setTimeout(abort, 12000);
     try {
-      await loadStoredWriteToken(request.signal);
-      if (signal.aborted) return;
-      const config = await get(keyFile, request.signal);
+      const [, config, archive] = await Promise.all([
+        loadStoredWriteToken(request.signal),
+        get(keyFile, request.signal),
+        get(archiveFile, request.signal),
+      ]);
       if (signal.aborted) return;
       if (!config) {
         message = 'missing';
         return;
       }
-      const archive = await get(archiveFile, request.signal);
-      if (signal.aborted) return;
       if (!archive) {
         message = 'pending';
         return;
@@ -266,6 +277,7 @@ export function createObsidianConnection(vaultKey, signal, sharedWriteTokenKey =
 
   async function resolveRecordFile(section, record, createIfMissing, requestSignal) {
     const validSource = Boolean(record.sourceFile && /^[^/_][^/]*\.md$/i.test(record.sourceFile));
+    if (validSource) return record.sourceFile;
     const dirPath = encodeRepoPath(`${CAREER_DIR}/${section}`);
     const listRes = await githubRequest(
       'GET',
@@ -280,9 +292,6 @@ export function createObsidianConnection(vaultKey, signal, sharedWriteTokenKey =
     const entries = (listRes.ok && Array.isArray(listRes.data))
       ? listRes.data.filter(item => item.type === 'file' && /\.md$/i.test(item.name))
       : [];
-    if (validSource && entries.some(item => item.name === record.sourceFile)) {
-      return record.sourceFile;
-    }
     if (record.id) {
       const idRe = new RegExp(`^(?:\\d+-)?${escapeRegExp(record.id)}\\.md$`, 'i');
       const matched = entries.find(item => idRe.test(item.name));
