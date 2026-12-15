@@ -248,3 +248,16 @@ button{max-width:100%}
   .basic-save button { width: 100%; }
   .card #jd, .card #draft, .card #draftzh { min-height: 200px; }
 }
+
+/* Phase C: Tablet & Multi-Device Polish */
+body { overflow-x: clip; }
+.save-toast { bottom: calc(20px + env(safe-area-inset-bottom)); }
+@media (max-width: 820px) {
+  .employment-grid, .basic-grid { grid-template-columns: 1fr; }
+}
+@media (pointer: coarse) {
+  button, .basic-field input, input, select { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
